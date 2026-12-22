@@ -23,11 +23,17 @@ Chromium in a container without a graphics card, at 1280 × 800 and one device p
 | 500 | 1.3 to 1.8 ms | 54 to 60 |
 | 2,000 | 6.1 ms | 23 |
 
-- JavaScript on first load: 184 KB compressed.
+- JavaScript on first load: 144 KB compressed. Another 40 KB is only loaded by very old browsers.
 - React updates once per season.
-- axe finds no problems on the island page.
 
 **Still to do:** open `/frame-rate` on a mid-range phone and on a laptop, and note the results here. The page draws 500 or 2,000 creatures at once and shows the frame rate.
+
+## Checked in milestone 3
+
+- Browser tests run the whole notebook with only the keyboard at 360, 768 and 1440 px. axe finds no problems, nothing scrolls sideways and every target is at least 44 px high.
+- JavaScript on first load: 170 KB compressed.
+- The Speed view was checked with simulated deuteranopia, protanopia, tritanopia and greyscale. Slow to fast stays in order from dark to light, and tail length shows it too.
+- **Still to do:** a real screen reader. The simulated checks can't replace one.
 
 ## Contrast, calculated
 
@@ -41,8 +47,6 @@ Chromium in a container without a graphics card, at 1280 × 800 and one device p
 | Speed colours on field | 4.0 to 14.2 | Bodies |
 | Speed colours on sheet | 1.2 to 4.2 | **Never use on the pale page** |
 | `#4F6B63` on field | 3.1 | Reeds |
-
-Check deuteranopia, protanopia, tritanopia and greyscale on finished screens in milestone 3.
 
 ## Accessibility
 

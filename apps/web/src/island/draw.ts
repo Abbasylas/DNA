@@ -5,6 +5,7 @@ import type { Trait } from './traits.ts';
 const FIELD = '#0e191c';
 const FOOD = '#7f958c';
 const EDGE = '#4f6b63';
+const RING = '#e6efea';
 
 /** Which part of the island is shown. Pixels are CSS pixels. */
 export interface View {
@@ -17,26 +18,56 @@ export interface View {
 
 const CLOSE_PIXELS_PER_UNIT = 1.55;
 
-export function closeView(width: number, height: number): View {
+export interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
+export const ISLAND_CENTER: Point = { x: RULES.islandWidth / 2, y: RULES.islandHeight / 2 };
+
+/** A close view around a point. It never shows what lies beyond the island. */
+export function closeView(width: number, height: number, center: Point): View {
+  const pixelsPerUnit = Math.max(CLOSE_PIXELS_PER_UNIT, width / RULES.islandWidth, height / RULES.islandHeight);
+  const halfWidth = width / 2 / pixelsPerUnit;
+  const halfHeight = height / 2 / pixelsPerUnit;
   return {
     width,
     height,
-    centerX: RULES.islandWidth / 2,
-    centerY: RULES.islandHeight / 2,
-    // On a very large canvas, zoom in further instead of showing what lies beyond the island.
-    pixelsPerUnit: Math.max(CLOSE_PIXELS_PER_UNIT, width / RULES.islandWidth, height / RULES.islandHeight),
+    centerX: Math.min(RULES.islandWidth - halfWidth, Math.max(halfWidth, center.x)),
+    centerY: Math.min(RULES.islandHeight - halfHeight, Math.max(halfHeight, center.y)),
+    pixelsPerUnit,
+  };
+}
+
+/** Moves the center of a close view just far enough to keep a creature well inside it. */
+export function centerFor(view: View, creature: Point): Point {
+  const slackX = (view.width / view.pixelsPerUnit) * 0.25;
+  const slackY = (view.height / view.pixelsPerUnit) * 0.25;
+  return {
+    x: Math.min(creature.x + slackX, Math.max(creature.x - slackX, view.centerX)),
+    y: Math.min(creature.y + slackY, Math.max(creature.y - slackY, view.centerY)),
   };
 }
 
 export function wholeView(width: number, height: number): View {
   return {
-    ...closeView(width, height),
+    width,
+    height,
+    centerX: ISLAND_CENTER.x,
+    centerY: ISLAND_CENTER.y,
     pixelsPerUnit: Math.min(width / RULES.islandWidth, height / RULES.islandHeight),
   };
 }
 
 export function blendViews(from: View, to: View, amount: number): View {
-  return { ...to, pixelsPerUnit: from.pixelsPerUnit + (to.pixelsPerUnit - from.pixelsPerUnit) * amount };
+  const blend = (a: number, b: number) => a + (b - a) * amount;
+  return {
+    width: to.width,
+    height: to.height,
+    centerX: blend(from.centerX, to.centerX),
+    centerY: blend(from.centerY, to.centerY),
+    pixelsPerUnit: blend(from.pixelsPerUnit, to.pixelsPerUnit),
+  };
 }
 
 /** Radius in pixels of an average creature. Bodies shrink less than the island, so they stay visible. */
@@ -110,18 +141,41 @@ export function drawBody(context: CanvasRenderingContext2D, body: Body, radius: 
 const APPEAR = 0.04;
 const FADE = 0.06;
 
+/** Finds two neighboring pictures of a film and how far we are between them. */
+function pictureAt(progress: number): { frame: number; between: number } {
+  const position = Math.min(FRAMES_PER_FILM - 1, (progress * RULES.ticksPerSeason) / TICKS_PER_FRAME);
+  const frame = Math.min(FRAMES_PER_FILM - 2, Math.floor(position));
+  return { frame, between: position - frame };
+}
+
+function blendAt(values: Float32Array, at: number, between: number): number {
+  const from = values[at] ?? 0;
+  return from + ((values[at + 1] ?? 0) - from) * between;
+}
+
+/** Where a creature is, or null once it has died. The index is its place in the film. */
+export function positionAt(film: Film, index: number, progress: number): Point | null {
+  const diedAt = film.diedAt[index] ?? -1;
+  if (index < 0 || (diedAt !== -1 && diedAt < progress * RULES.ticksPerSeason)) return null;
+  const { frame, between } = pictureAt(progress);
+  const at = index * FRAMES_PER_FILM + frame;
+  return { x: blendAt(film.x, at, between), y: blendAt(film.y, at, between) };
+}
+
 export interface Scene {
   readonly film: Film;
   /** How much of the season has passed, from 0 to 1. */
   readonly progress: number;
   readonly trait: Trait;
+  /** Id of the creature with a ring around it. */
+  readonly selected?: number | null;
   readonly view: View;
   /** Device pixels per CSS pixel. */
   readonly density: number;
 }
 
 export function drawIsland(context: CanvasRenderingContext2D, scene: Scene): void {
-  const { film, progress, trait, view, density } = scene;
+  const { film, progress, trait, selected = null, view, density } = scene;
   const { width, height, pixelsPerUnit } = view;
   const left = width / 2 - view.centerX * pixelsPerUnit;
   const top = height / 2 - view.centerY * pixelsPerUnit;
@@ -151,9 +205,7 @@ export function drawIsland(context: CanvasRenderingContext2D, scene: Scene): voi
   }
   context.fill();
 
-  const framePosition = Math.min(FRAMES_PER_FILM - 1, tick / TICKS_PER_FRAME);
-  const frame = Math.min(FRAMES_PER_FILM - 2, Math.floor(framePosition));
-  const between = framePosition - frame;
+  const { frame, between } = pictureAt(progress);
   const margin = radius * 6;
   context.lineCap = 'round';
 
@@ -163,10 +215,7 @@ export function drawIsland(context: CanvasRenderingContext2D, scene: Scene): voi
     if (sinceDeath > FADE) return;
 
     const at = index * FRAMES_PER_FILM + frame;
-    const blend = (values: Float32Array) => {
-      const from = values[at] ?? 0;
-      return from + ((values[at + 1] ?? 0) - from) * between;
-    };
+    const blend = (values: Float32Array) => blendAt(values, at, between);
     const x = left + blend(film.x) * pixelsPerUnit;
     const y = top + blend(film.y) * pixelsPerUnit;
     if (x < -margin || y < -margin || x > width + margin || y > height + margin) return;
@@ -201,11 +250,18 @@ export function drawIsland(context: CanvasRenderingContext2D, scene: Scene): voi
       y * density,
     );
     drawBody(context, body, radius);
+    if (creature.id === selected) {
+      context.beginPath();
+      context.arc(0, 0, radius * 3.1, 0, Math.PI * 2);
+      context.strokeStyle = RING;
+      context.lineWidth = 2;
+      context.stroke();
+    }
     context.globalAlpha = 1;
   });
 }
 
-function visibleTraits({ genome }: Creature, energy: number) {
+export function visibleTraits({ genome }: Creature, energy: number) {
   const size = genome.size / GENES.size.stepsPerUnit;
   return {
     speed: genome.speed / GENES.speed.stepsPerUnit,

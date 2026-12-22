@@ -7,18 +7,25 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "next typegen && tsc -p tsconfig.json"
+    "typecheck": "next typegen && tsc -p tsconfig.json",
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/literata": "5.3.1",
     "@fontsource/atkinson-hyperlegible": "5.3.1",
     "@organism/engine": "workspace:*",
+    "d3-scale": "4.0.3",
+    "d3-shape": "3.2.1",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
     "@tailwindcss/turbopack": "4.3.5",
+    "@types/d3-scale": "4.0.9",
+    "@types/d3-shape": "3.2.0",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "tailwindcss": "4.3.5"

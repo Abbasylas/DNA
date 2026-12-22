@@ -11,8 +11,10 @@ export function filmCrowd(creatures: number): Film {
     const { film } = runSeason(island, {}, { record: true });
     if (film) films.push(film);
   }
-  const floats = (pick: (film: Film) => ArrayLike<number>) => Float32Array.from(films.flatMap((film) => Array.from(pick(film))));
-  const ticks = (pick: (film: Film) => ArrayLike<number>) => Int16Array.from(films.flatMap((film) => Array.from(pick(film))));
+  const floats = (pick: (film: Film) => ArrayLike<number>) =>
+    Float32Array.from(films.flatMap((film) => Array.from(pick(film))));
+  const ticks = (pick: (film: Film) => ArrayLike<number>) =>
+    Int16Array.from(films.flatMap((film) => Array.from(pick(film))));
   return {
     season: 1,
     creatures: films.flatMap((film) => film.creatures),

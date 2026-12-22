@@ -22,16 +22,13 @@ View, trait, season and selected creature are in the address, so any moment can 
 |                                      | What happened, in   |
 |   (dark window)                      | two sentences       |
 |        ~o      (o)~                  | ------------------- |
-|                      ~o              | Creature 2427       |
-| Look at  WARMTH Speed Size Sight ..  | ------------------- |
-| [ key: O o 0 = - ]                   | Warmth, all (chart) |
-|                                      | What next?          |
-|                                      | > Compare with ...  |
+|                      ~o              |                     |
+| Look at  WARMTH Speed Size Sight ..  | Warmth, all (chart) |
+| [ key: O o 0 = - ]                   | [Compare seasons]   |
+| Creatures  ___/\____/\__             | ------------------- |
+|            1     24 colder     48    | Creature 2427       |
 +--------------------------------------+---------------------+
-| Creatures  ___/\____/\__   [Open archive]                  |
-|            0       24 colder            48                 |
-+------------------------------------------------------------+
-| Pause  Step  1x 4x 8x  Skip ahead        Change conditions |
+| Pause  Next  Skip 10   1x 4x 8x          Change conditions |
 +------------------------------------------------------------+
 ```
 
@@ -52,7 +49,9 @@ RIVER  width = number of creatures
                       \__x      Brev, gone in season 61
 ```
 
-On the phone: island, key, notes, one chart, then a bottom sheet with controls. Split view switches between runs and holds the season fixed, as in the design study.
+On a small laptop the key must stay in sight, so the population chart sits under the island and the selected creature comes last in the notes. The playback bar stays at the bottom of the screen.
+
+On the phone: island, key, population chart, notes. A link beside the island leads to the selected creature. Controls for conditions come in a bottom sheet. Split view switches between runs and holds the season fixed, as in the design study.
 
 ## States
 
@@ -131,5 +130,7 @@ Notes come from fixed templates filled with measured values. A sentence may stat
 | User changes with their seasons | Timeline |
 | Species: parent, name, population per season | `species` |
 | Fork point and parent timeline | Timeline |
+
+**Built so far (milestone 3):** the notebook and the archive. `WorldPlayer` runs the engine, and keeps one record per season and one per creature that ever lived. Zustand, TanStack Query and Radix are not installed yet, because nothing needs them before conditions and the server arrive. The address does not hold the view yet; that comes with worlds that have an id.
 
 Until the API exists, an adapter runs the real engine in the browser behind the same interface. Anything that isn't produced by the engine is labelled "Sample data".

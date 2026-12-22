@@ -2,7 +2,7 @@
 
 An evolution simulator for curious people learning alone. You watch a small population, change one thing and see what follows. The idea to take away: **creatures don't change, populations do.**
 
-One island runs in your browser today, without a server. The [plan](docs/README.md) describes what comes next, and the [milestones](docs/milestones.md) show where the project stands.
+One island runs in your browser today, without a server. You can follow single creatures, and see how each trait is spread and how it changes over the seasons. The [plan](docs/README.md) describes what comes next, and the [milestones](docs/milestones.md) show where the project stands.
 
 ## Try it
 
@@ -13,7 +13,7 @@ pnpm install
 pnpm dev
 ```
 
-Then open http://localhost:3000 and choose under "Look at" which trait the creatures show.
+Then open http://localhost:3000. Choose under "Look at" which trait the creatures show, and select a creature to read about its life.
 
 You can't change the island in the browser yet, but you can in the terminal:
 
@@ -31,9 +31,10 @@ Run `pnpm sim --help` for seeds, longer runs and other changes.
 |---|---|
 | `pnpm dev` | Starts the website and reloads it when you edit |
 | `pnpm build` | Builds the website for production |
-| `pnpm check` | Everything below. CI also builds the website |
+| `pnpm check` | Lint, types and tests. CI also builds the website and runs the browser tests |
 | `pnpm lint` | Checks the code, including the rules that keep replays exact |
 | `pnpm typecheck` | Checks types |
+| `pnpm test:browser` | Builds the website and uses it in a real browser. The first time, run `pnpm --filter @organism/web exec playwright install chromium` |
 | `pnpm test` | Runs the tests, about 15 seconds |
 
 | Folder | Holds |

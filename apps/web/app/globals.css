@@ -29,6 +29,11 @@
 }
 
 @layer base {
+  html {
+    /* Keeps focused elements clear of the playback bar. */
+    scroll-padding-bottom: 4rem;
+  }
+
   body {
     background: var(--color-paper);
     color: var(--color-ink);

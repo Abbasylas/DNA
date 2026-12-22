@@ -47,19 +47,20 @@ export function speedColor(speed: number): string {
   return `rgb(${mixed.join(' ')})`;
 }
 
-/** Shows one trait and draws everything else the same for every creature. */
-export function bodyFor(visible: Visible, trait: Trait): Body {
-  const size = trait === 'size' ? visible.size : 1;
-  const length = trait === 'warmth' ? 1 + 2 * warmthShare(visible.warmth) : 2;
+/** Shows one trait and draws everything else the same for every creature. A portrait shows all of them. */
+export function bodyFor(visible: Visible, trait: Trait | 'all'): Body {
+  const shows = (name: Trait) => trait === name || trait === 'all';
+  const size = shows('size') ? visible.size : 1;
+  const length = shows('warmth') ? 1 + 2 * warmthShare(visible.warmth) : 2;
   // The area stays the same, so that a round body doesn't look bigger than a long one.
   const stretch = Math.sqrt(length);
   return {
     halfLength: size * stretch,
     halfWidth: size / stretch,
-    tail: trait === 'speed' ? 0.6 + 2 * speedShare(visible.speed) : 1.4 * size,
-    eye: trait === 'sight' ? 0.12 + 0.38 * sightShare(visible.sensing) : 0.17 * size,
-    belly: trait === 'hunger' ? visible.stored : 1,
-    color: trait === 'speed' ? speedColor(visible.speed) : PALE,
+    tail: shows('speed') ? 0.6 + 2 * speedShare(visible.speed) : 1.4 * size,
+    eye: shows('sight') ? 0.12 + 0.38 * sightShare(visible.sensing) : 0.17 * size,
+    belly: shows('hunger') ? visible.stored : 1,
+    color: shows('speed') ? speedColor(visible.speed) : PALE,
   };
 }
 

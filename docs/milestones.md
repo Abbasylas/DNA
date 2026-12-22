@@ -2,7 +2,7 @@
 
 One order for frontend and backend. Each step ends with something you can run, and adds at most one unfamiliar tool. Don't start a step until the previous one meets its criteria.
 
-**Status:** 0, 1 and 2 are built and pass locally. The CI workflow is written but GitHub has not run it yet. For 2, the frame rate still has to be confirmed on a real phone and laptop, see [measurements](frontend/quality.md#measured-in-milestone-2). Next is 3.
+**Status:** 0 to 3 are built and pass locally. The CI workflow is written but GitHub has not run it yet. For 2, the frame rate still has to be confirmed on a real phone and laptop, see [measurements](frontend/quality.md#measured-in-milestone-2). Next is 4.
 
 | # | Milestone | New tool | Done when |
 |---|---|---|---|

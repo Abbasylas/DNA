@@ -49,7 +49,12 @@ export function FrameRate() {
 
   return (
     <>
-      <canvas ref={canvasRef} role="img" aria-label={`${crowd} creatures`} className="block aspect-5/3 w-full bg-field" />
+      <canvas
+        ref={canvasRef}
+        role="img"
+        aria-label={`${crowd} creatures`}
+        className="block aspect-5/3 w-full bg-field"
+      />
       <Choice
         legend="Creatures"
         name="crowd"
