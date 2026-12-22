@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Choice } from '../../src/island/Choice.tsx';
 import { filmCrowd } from '../../src/island/crowd.ts';
 import { drawIsland, wholeView } from '../../src/island/draw.ts';
-import { TRAIT_TEXT, TRAITS, type Trait } from '../../src/island/traits.ts';
+import { TraitFilter } from '../../src/island/TraitFilter.tsx';
+import { TRAITS, type Trait } from '../../src/island/traits.ts';
 import { useCanvasSize } from '../../src/island/use-canvas-size.ts';
 import { SECONDS_PER_SEASON } from '../../src/island/world-player.ts';
 
@@ -15,7 +16,8 @@ export function FrameRate() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const size = useCanvasSize(canvasRef);
   const [crowd, setCrowd] = useState<(typeof CROWDS)[number]>(500);
-  const [trait, setTrait] = useState<Trait>('hunger');
+  /** Everything at once is the most work. */
+  const [shown, setShown] = useState<readonly Trait[]>(TRAITS);
   const [result, setResult] = useState<{ framesPerSecond: number; drawing: number } | null>(null);
   const film = useMemo(() => filmCrowd(crowd), [crowd]);
 
@@ -38,14 +40,14 @@ export function FrameRate() {
       }
       const before = performance.now();
       const progress = (now / 1000 / SECONDS_PER_SEASON) % 1;
-      drawIsland(context, { film, progress, trait, view, density: size.density });
+      drawIsland(context, { film, progress, shown, view, density: size.density });
       drawing += performance.now() - before;
       frames++;
       request = requestAnimationFrame(frame);
     };
     request = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(request);
-  }, [film, trait, size]);
+  }, [film, shown, size]);
 
   return (
     <>
@@ -62,13 +64,7 @@ export function FrameRate() {
         value={crowd}
         onChange={setCrowd}
       />
-      <Choice
-        legend="Look at"
-        name="trait"
-        options={TRAITS.map((value) => ({ value, label: TRAIT_TEXT[value].name }))}
-        value={trait}
-        onChange={setTrait}
-      />
+      <TraitFilter shown={shown} onChange={setShown} />
       <p>
         {result
           ? `${result.framesPerSecond.toFixed(0)} frames per second. Our code takes ${result.drawing.toFixed(1)} ms per frame.`

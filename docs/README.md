@@ -10,7 +10,7 @@ An evolution simulator for curious people learning alone. You watch a small popu
 
 1. [Milestones](milestones.md)
 2. [Risks and open questions](risks.md)
-3. Frontend: [decisions](frontend/decisions.md), [visual grammar](frontend/visual-grammar.md), [screens and data](frontend/screens-and-data.md), [quality](frontend/quality.md)
+3. Frontend: [decisions](frontend/decisions.md), [visual grammar](frontend/visual-grammar.md), [screens and data](frontend/screens-and-data.md), [quality](frontend/quality.md), [newcomer test](frontend/newcomer-test.md)
 4. Backend: [decisions](backend/decisions.md), [simulation rules](backend/simulation-rules.md), [architecture](backend/architecture.md), [database](backend/database.md), [API](backend/api-contract.md), [migration and replay](backend/migration-and-determinism.md), [operations](backend/operations.md)
 
 ## Evidence

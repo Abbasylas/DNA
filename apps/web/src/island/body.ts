@@ -38,27 +38,37 @@ const speedShare = (speed: number) => share(speed, 0.5, 2.5);
 const warmthShare = (warmth: number) => share(warmth, 8, 28);
 const sightShare = (sensing: number) => share(sensing, 20, 100);
 
+/** Genes have fixed steps, so there are only a few hundred different speeds. */
+const knownColors = new Map<number, string>();
+
 export function speedColor(speed: number): string {
+  const known = knownColors.get(speed);
+  if (known) return known;
   const position = speedShare(speed) * (SPEED_COLORS.length - 1);
   const index = Math.min(SPEED_COLORS.length - 2, Math.floor(position));
   const from = SPEED_COLORS[index] ?? [];
   const to = SPEED_COLORS[index + 1] ?? [];
   const mixed = from.map((value, i) => Math.round(value + ((to[i] ?? 0) - value) * (position - index)));
-  return `rgb(${mixed.join(' ')})`;
+  const color = `rgb(${mixed.join(' ')})`;
+  knownColors.set(speed, color);
+  return color;
 }
 
-/** Shows one trait and draws everything else the same for every creature. A portrait shows all of them. */
-export function bodyFor(visible: Visible, trait: Trait | 'all'): Body {
-  const shows = (name: Trait) => trait === name || trait === 'all';
+/** Shows the chosen traits and draws everything else the same for every creature. */
+export function bodyFor(visible: Visible, shown: readonly Trait[]): Body {
+  const shows = (name: Trait) => shown.includes(name);
   const size = shows('size') ? visible.size : 1;
   const length = shows('warmth') ? 1 + 2 * warmthShare(visible.warmth) : 2;
   // The area stays the same, so that a round body doesn't look bigger than a long one.
   const stretch = Math.sqrt(length);
+  const halfWidth = size / stretch;
+  const eye = shows('sight') ? 0.12 + 0.38 * sightShare(visible.sensing) : 0.17 * size;
   return {
     halfLength: size * stretch,
-    halfWidth: size / stretch,
+    halfWidth,
     tail: shows('speed') ? 0.6 + 2 * speedShare(visible.speed) : 1.4 * size,
-    eye: shows('sight') ? 0.12 + 0.38 * sightShare(visible.sensing) : 0.17 * size,
+    // In a small, thin body even the best eye has to fit.
+    eye: Math.min(eye, halfWidth * 0.85),
     belly: shows('hunger') ? visible.stored : 1,
     color: shows('speed') ? speedColor(visible.speed) : PALE,
   };

@@ -25,9 +25,6 @@ test('a season is told in plain words, with correct singular and plural', () => 
   expect(describeSeason([start, season({ season: 2, born: 1, died: 1 })])).toContain(
     '1 creature was born, so there are as many',
   );
-  expect(describeSeason([start, season({ season: 2, creatures: 0, died: 240, traits: null })])).toContain(
-    'Nobody is left',
-  );
 });
 
 test('small wandering is not called a change', () => {

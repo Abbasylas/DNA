@@ -3,38 +3,65 @@ import { GENES, geneStats, geneValue, RULES, type Creature, type GeneName, type 
 export const TRAITS = ['warmth', 'speed', 'size', 'sight', 'hunger'] as const;
 export type Trait = (typeof TRAITS)[number];
 
-export const TRAIT_TEXT: Readonly<Record<Trait, { name: string; explanation: string; low: string; high: string }>> = {
+/** The traits that creatures are born with. */
+export type GeneTrait = Exclude<Trait, 'hunger'>;
+
+interface TraitText {
+  readonly name: string;
+  readonly explanation: string;
+  /** What it changes on a body. */
+  readonly sign: string;
+  readonly low: string;
+  readonly high: string;
+}
+
+export const TRAIT_TEXT: Readonly<Record<Trait, TraitText>> = {
   warmth: {
     name: 'Warmth',
     explanation: 'Body shape shows the temperature a creature likes. Living far from it costs energy.',
+    sign: 'the body shape',
     low: 'Likes cold',
     high: 'Likes heat',
   },
   speed: {
     name: 'Speed',
     explanation: 'Color and tail length show speed. Fast creatures reach food first, but tire sooner.',
+    sign: 'the color and tail',
     low: 'Slow',
     high: 'Fast',
   },
   size: {
     name: 'Size',
     explanation: 'Large creatures store more food, but need more to keep going.',
+    sign: 'the whole body',
     low: 'Small',
     high: 'Large',
   },
   sight: {
     name: 'Sight',
     explanation: 'Eye size shows how far away a creature notices food.',
+    sign: 'the eye',
     low: 'Sees near',
     high: 'Sees far',
   },
   hunger: {
     name: 'Hunger',
     explanation: 'The belly shows stored food. A creature that runs out dies.',
+    sign: 'the belly',
     low: 'Starving',
     high: 'Full',
   },
 };
+
+/** Explains what the bodies mean for the traits that are shown. */
+export function explainTraits(shown: readonly Trait[]): string {
+  const [first] = shown;
+  if (!first) return 'All creatures look the same now. Choose what you want to see.';
+  if (shown.length === 1) return TRAIT_TEXT[first].explanation;
+  const signs = shown.map((trait) => `${TRAIT_TEXT[trait].name.toLowerCase()} ${TRAIT_TEXT[trait].sign}`);
+  const list = `${signs.slice(0, -1).join(', ')} and ${signs.at(-1)}`;
+  return `${TRAIT_TEXT[first].name} changes ${list.slice(first.length + 1)}.`;
+}
 
 /** How a trait is measured. Every trait except hunger is a gene and stays the same for life. */
 export const TRAIT_SCALE: Readonly<

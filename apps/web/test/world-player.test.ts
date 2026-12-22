@@ -70,6 +70,36 @@ test('every creature is remembered, with its children and its death', () => {
   for (const [id, children] of childrenOf) expect(player.life(id)?.children).toBe(children);
 });
 
+test('a change begins with the next season, even if that was already prepared', () => {
+  const player = new WorldPlayer({ seed: 1 });
+  player.advance(SECONDS_PER_SEASON * 0.7, 1);
+  player.change({ temperature: 12 });
+  player.change({ food: 40 });
+  expect(player.conditions).toMatchObject({ temperature: 12, food: 40 });
+  expect(player.history.at(-1)?.conditions).toMatchObject({ temperature: 20, food: 60 });
+  player.skip(3);
+
+  let state = runSeason(createIsland({ seed: 1 })).state;
+  state = runSeason(state, { temperature: 12, food: 40 }).state;
+  state = runSeason(runSeason(state).state).state;
+  expect(player.history.map(({ conditions }) => conditions.temperature)).toEqual([20, 12, 12, 12]);
+  player.skip(1);
+  expect(player.film.creatures).toEqual(state.creatures);
+});
+
+test('parents are counted on both sides of the average', () => {
+  const player = new WorldPlayer({ seed: 1 });
+  expect(player.history[0]?.parents).toBeNull();
+  player.skip(5);
+  player.history.forEach(({ parents, born }, index) => {
+    if (!parents) return;
+    for (const { low, high } of Object.values(parents)) {
+      expect(low.creatures + high.creatures).toBe(player.history[index - 1]?.creatures);
+      expect(low.children + high.children).toBe(born);
+    }
+  });
+});
+
 test('a death is only told once it has been seen', () => {
   const player = new WorldPlayer({ seed: 1 });
   player.skip(1);

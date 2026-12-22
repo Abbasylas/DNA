@@ -5,7 +5,8 @@ import { TRAIT_SCALE, TRAIT_TEXT, type Trait } from '../island/traits.ts';
 import type { SeasonRecord } from '../island/world-player.ts';
 import { Bars } from './bars.tsx';
 import { BodyScale } from './BodyScale.tsx';
-import { count, describeTrait } from './notes.ts';
+import { changesIn, nameChange } from './changes.ts';
+import { count, describeTrait, keepUnits } from './notes.ts';
 import { archiveSeasons, binsOf, shownRange } from './trait-bins.ts';
 import { useWidth } from './use-width.ts';
 
@@ -14,13 +15,48 @@ const AXIS = 28;
 
 interface Props {
   readonly history: readonly SeasonRecord[];
-  readonly trait: Trait;
+  readonly shown: readonly Trait[];
   readonly headingRef: RefObject<HTMLHeadingElement | null>;
   readonly onClose: () => void;
 }
 
+/** How traits changed over the seasons, with one chart for each trait that is shown. */
+export function Archive({ history, shown, headingRef, onClose }: Props) {
+  const [only] = shown.length === 1 ? shown : [];
+  return (
+    <section aria-labelledby="archive" className="border-t border-line px-4 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4">
+        <h2 id="archive" ref={headingRef} tabIndex={-1} className="font-notes text-lg">
+          {only ? `${TRAIT_TEXT[only].name}, season by season` : 'Season by season'}
+        </h2>
+        <button type="button" onClick={onClose} className="min-h-11 text-tide">
+          Back to the island
+        </button>
+      </div>
+      {shown.length === 0 && <p className="font-notes">Choose above which traits you want to compare.</p>}
+      <div className={only ? 'max-w-4xl' : 'grid gap-x-10 gap-y-8 lg:grid-cols-2'}>
+        {shown.map((trait) => (
+          <div key={trait} className="min-w-0">
+            {!only && <h3 className="font-bold">{TRAIT_TEXT[trait].name}</h3>}
+            <ArchiveChart history={history} trait={trait} aligned={!only} />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /** One row per season, on the same scale, so that a shift of the whole population shows. */
-export function Archive({ history, trait, headingRef, onClose }: Props) {
+function ArchiveChart({
+  history,
+  trait,
+  aligned,
+}: {
+  history: readonly SeasonRecord[];
+  trait: Trait;
+  /** Keeps charts next to each other at the same height, however long their texts are. */
+  aligned: boolean;
+}) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [pointed, setPointed] = useState<string | null>(null);
   const { format, short } = TRAIT_SCALE[trait];
@@ -30,6 +66,12 @@ export function Archive({ history, trait, headingRef, onClose }: Props) {
     const stats = record?.traits?.[trait];
     return record && stats ? [{ season, stats, bins: binsOf(stats, trait, range) }] : [];
   });
+
+  // Each change is drawn above the first row that lives under it.
+  const changes = changesIn(history).map((change) => ({
+    ...change,
+    row: rows.findIndex(({ season }) => season >= change.season),
+  }));
 
   const narrow = width < 480;
   const rowHeight = narrow ? 44 : 52;
@@ -48,16 +90,10 @@ export function Archive({ history, trait, headingRef, onClose }: Props) {
   const { name } = TRAIT_TEXT[trait];
 
   return (
-    <section aria-labelledby="archive" className="border-t border-line px-4 pb-4">
-      <div className="flex flex-wrap items-center justify-between gap-x-4">
-        <h2 id="archive" ref={headingRef} tabIndex={-1} className="font-notes text-lg">
-          {name}, season by season
-        </h2>
-        <button type="button" onClick={onClose} className="min-h-11 text-tide">
-          Back to the island
-        </button>
-      </div>
-      <p className="max-w-prose font-notes">{describeTrait(history, trait)}</p>
+    <>
+      <p className={`max-w-prose font-notes ${aligned ? 'lg:min-h-12' : ''}`}>
+        {keepUnits(describeTrait(history, trait))}
+      </p>
       <p className="mt-2 flex min-h-12 flex-wrap items-center gap-x-4 text-ink-soft">
         {pointed ?? (
           <>
@@ -69,10 +105,16 @@ export function Archive({ history, trait, headingRef, onClose }: Props) {
               <span className="mr-1.5 inline-block size-2.5 rounded-full bg-ink" />
               Average
             </span>
+            {changes.slice(-3).map((change) => (
+              <span key={`${change.season} ${change.name}`} className="text-iron">
+                <span className="mr-1.5 inline-block w-5 border-t-2 border-iron align-middle" />
+                Season {change.season}: {nameChange(change)}
+              </span>
+            ))}
           </>
         )}
       </p>
-      <div ref={ref} className="max-w-4xl" style={{ minHeight: chartHeight + 48 }}>
+      <div ref={ref} style={{ minHeight: chartHeight + 48 }}>
         {width > 0 && (
           <>
             <svg
@@ -117,6 +159,19 @@ export function Archive({ history, trait, headingRef, onClose }: Props) {
                   </text>
                 </g>
               ))}
+              {changes
+                .filter(({ row }) => row > 0)
+                .map(({ season, name, row }) => (
+                  <line
+                    key={`${season} ${name}`}
+                    x1={0}
+                    x2={width}
+                    y1={bottomOf(row - 1) + 5}
+                    y2={bottomOf(row - 1) + 5}
+                    className="stroke-iron"
+                    strokeWidth={1.5}
+                  />
+                ))}
               <path d={path} className="fill-none stroke-sheet" strokeWidth={5} />
               <path d={path} className="fill-none stroke-ink" strokeWidth={1.5} />
               {rows.map(({ season, stats }, index) => (
@@ -139,6 +194,6 @@ export function Archive({ history, trait, headingRef, onClose }: Props) {
           </>
         )}
       </div>
-    </section>
+    </>
   );
 }

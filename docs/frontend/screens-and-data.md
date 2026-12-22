@@ -23,7 +23,7 @@ View, trait, season and selected creature are in the address, so any moment can 
 |   (dark window)                      | two sentences       |
 |        ~o      (o)~                  | ------------------- |
 |                      ~o              |                     |
-| Look at  WARMTH Speed Size Sight ..  | Warmth, all (chart) |
+| Look at [x]Warmth [ ]Speed .. All    | Warmth, all (chart) |
 | [ key: O o 0 = - ]                   | [Compare seasons]   |
 | Creatures  ___/\____/\__             | ------------------- |
 |            1     24 colder     48    | Creature 2427       |
@@ -49,9 +49,11 @@ RIVER  width = number of creatures
                       \__x      Brev, gone in season 61
 ```
 
+The field notes hold the story and its one next step. They come first on every screen, so a newcomer sees the first step without scrolling.
+
 On a small laptop the key must stay in sight, so the population chart sits under the island and the selected creature comes last in the notes. The playback bar stays at the bottom of the screen.
 
-On the phone: island, key, population chart, notes. A link beside the island leads to the selected creature. Controls for conditions come in a bottom sheet. Split view switches between runs and holds the season fixed, as in the design study.
+On the phone: field notes, island, key, population chart, trait charts. A link beside the island leads to the selected creature. Controls for conditions come in a bottom sheet. Split view switches between runs and holds the season fixed, as in the design study.
 
 ## States
 
@@ -77,13 +79,13 @@ WorldPage S
   WorldProvider C            data, live connection
     IslandPanel C
       IslandCanvas C         draws, holds no React state per creature
-      TraitPicker C
-      TraitKey C             same drawing code as the canvas
+      TraitFilter C
+      TraitKeys C            same drawing code as the canvas
     FieldNotes C
       NoteText, Portrait, TraitChart, NextStep
     Timeline C               shared season cursor
     PlaybackBar C
-    ConditionsPanel C        Radix dialog, bottom sheet on phone
+    ConditionsPanel C        native <dialog>, bottom sheet on phone
 SpeciesPage S -> River C
 SharedPage S -> WorldProvider C, read-only
 AboutPage S
@@ -116,6 +118,23 @@ flowchart LR
 
 Notes come from fixed templates filled with measured values. A sentence may state a cause only if the data holds it: causes of death, energy spent on temperature, births by trait. Otherwise it describes what changed. Example rule: say "rounder creatures need less energy here" only when the energy spent on temperature was measurably lower for them this season.
 
+## The guided start
+
+The notes suggest exactly one step at a time. `guide.ts` chooses it from the history.
+
+| Situation | Suggested step |
+|---|---|
+| Nothing changed yet | Make it 8 °C colder |
+| Less than 24 seasons since the latest change | Let the missing seasons pass. They run in about 12 seconds and can be stopped |
+| 24 seasons have passed | See how they shifted: opens the archive with the trait that the change affects |
+| The result has been seen | Try your own change: opens the conditions panel |
+| Nobody is left | Start again |
+
+- A change begins with the next season. Every chart and note then compares with the season just before it.
+- After 24 seasons the notes tell the result. "Had 24% more children" is counted from the births below and above the average in every season since the change. If the difference is under 5%, it isn't mentioned.
+- A shift smaller than half of the original spread is called "about the same", because unchanged worlds wander that much.
+- With reduced motion, waiting jumps straight to the result.
+
 ## What the frontend needs from the backend
 
 | Need | Source |
@@ -131,6 +150,6 @@ Notes come from fixed templates filled with measured values. A sentence may stat
 | Species: parent, name, population per season | `species` |
 | Fork point and parent timeline | Timeline |
 
-**Built so far (milestone 3):** the notebook and the archive. `WorldPlayer` runs the engine, and keeps one record per season and one per creature that ever lived. Zustand, TanStack Query and Radix are not installed yet, because nothing needs them before conditions and the server arrive. The address does not hold the view yet; that comes with worlds that have an id.
+**Built so far (milestones 3 and 4):** the notebook, the archive, the guided start and the conditions panel. `WorldPlayer` runs the engine, and keeps one record per season and one per creature that ever lived. The panel uses the browser's own `<dialog>`, which already handles focus and Escape, so Radix isn't needed. Zustand and TanStack Query are not installed yet, because nothing needs them before the server arrives. The address does not hold the view yet; that comes with worlds that have an id.
 
 Until the API exists, an adapter runs the real engine in the browser behind the same interface. Anything that isn't produced by the engine is labelled "Sample data".

@@ -166,7 +166,8 @@ export interface Scene {
   readonly film: Film;
   /** How much of the season has passed, from 0 to 1. */
   readonly progress: number;
-  readonly trait: Trait;
+  /** The traits that bodies show. */
+  readonly shown: readonly Trait[];
   /** Id of the creature with a ring around it. */
   readonly selected?: number | null;
   readonly view: View;
@@ -175,7 +176,7 @@ export interface Scene {
 }
 
 export function drawIsland(context: CanvasRenderingContext2D, scene: Scene): void {
-  const { film, progress, trait, selected = null, view, density } = scene;
+  const { film, progress, shown, selected = null, view, density } = scene;
   const { width, height, pixelsPerUnit } = view;
   const left = width / 2 - view.centerX * pixelsPerUnit;
   const top = height / 2 - view.centerY * pixelsPerUnit;
@@ -233,7 +234,7 @@ export function drawIsland(context: CanvasRenderingContext2D, scene: Scene): voi
 
     let scale = 1;
     if (creature.bornSeason === film.season - 1 && creature.parentId !== 0) scale = 0.2 + 0.8 * appear;
-    let body = bodyFor(visibleTraits(creature, blend(film.energy)), trait);
+    let body = bodyFor(visibleTraits(creature, blend(film.energy)), shown);
     if (sinceDeath >= 0) {
       // The dead turn hollow and sink out of sight.
       body = { ...body, belly: 0 };

@@ -11,10 +11,12 @@ interface Props {
   readonly onSpeed: (speed: Speed) => void;
   readonly onNext: () => void;
   readonly onSkip: (seasons: number) => void;
+  /** Not possible once nobody is left. */
+  readonly onChange: (() => void) | null;
 }
 
 /** Stays at the bottom of the screen, so that time can be stopped from anywhere on the page. */
-export function PlaybackBar({ playing, speed, onPlaying, onSpeed, onNext, onSkip }: Props) {
+export function PlaybackBar({ playing, speed, onPlaying, onSpeed, onNext, onSkip, onChange }: Props) {
   return (
     <div
       role="group"
@@ -40,6 +42,12 @@ export function PlaybackBar({ playing, speed, onPlaying, onSpeed, onNext, onSkip
           onChange={onSpeed}
         />
       </div>
+      {/* On phones this button is next to the island, because there is no room here. */}
+      {onChange && (
+        <button type="button" onClick={onChange} className="ml-auto min-h-11 text-iron max-sm:hidden">
+          Change the island
+        </button>
+      )}
     </div>
   );
 }

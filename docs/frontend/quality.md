@@ -35,6 +35,15 @@ Chromium in a container without a graphics card, at 1280 × 800 and one device p
 - The Speed view was checked with simulated deuteranopia, protanopia, tritanopia and greyscale. Slow to fast stays in order from dark to light, and tail length shows it too.
 - **Still to do:** a real screen reader. The simulated checks can't replace one.
 
+## Checked in milestone 4
+
+- The guided start, the conditions panel, the filters and extinction run in browser tests at all three widths, the first two with only the keyboard. axe finds no problems.
+- The first step is visible without scrolling at 360 × 740, 768 × 1024 and 1440 × 900.
+- The first experiment gives a clear result in 10 of 10 test worlds, whether it starts in season 2 or season 10.
+- JavaScript on first load: 173 KB compressed.
+- Our code per frame with all traits shown, in the same container as before: about 3 ms for 500 creatures, which is more than an island holds, and 8.7 ms for 2,000.
+- **Still to do:** the [test with five newcomers](newcomer-test.md).
+
 ## Contrast, calculated
 
 | Pair | Ratio | Use |
@@ -67,6 +76,6 @@ Chromium in a container without a graphics card, at 1280 × 800 and one device p
 | Browser | Guided start, fork and compare, share link, extinction, reconnect |
 | Visual | Screenshots at 360, 768 and 1440 px from one fixed seed |
 | Accessibility | axe on every route |
-| Comprehension | 5 people who haven't seen it. After 5 minutes ask: "Did any single creature change its shape?" The right answer is no |
+| Comprehension | [5 people who haven't seen it](newcomer-test.md). After 5 minutes ask: "Did any single creature change its shape?" The right answer is no |
 
 The last test matters most, because it checks the one idea the app exists to teach.

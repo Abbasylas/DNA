@@ -7,6 +7,7 @@ Settled in the planning interview unless marked **Proposed**.
 | First user | A curious adult learning alone | Student, recruiter | The app must explain itself |
 | Layout | Field notebook is home. Its chart expands into the trait archive; forking opens the split view | Archive first, split first | One simple first screen |
 | Island view | **Calm by default:** close in, one trait at a time, key underneath, one next step in the notes | Everything visible at once | The first sketch was confusing: too many things, unclear shapes, no obvious action |
+| Seeing several traits | Filters: any mix from none to all, plus "Show all". Starts with warmth only (added in milestone 4) | Always one trait, always all | Newcomers start calm, and nobody is limited to one trait |
 | Long story | River of species | Family tree, both | Shows who is winning and who came from whom together |
 | Life events | Quiet and literal | Symbols, notes only | Suits the calm page |
 | Theme | Pale only | Pale and dark | One palette to check |

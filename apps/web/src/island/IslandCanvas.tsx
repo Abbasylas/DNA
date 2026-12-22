@@ -33,7 +33,7 @@ const DIRECTIONS: Readonly<Record<string, Direction>> = {
 interface Props {
   readonly player: WorldPlayer;
   readonly playing: boolean;
-  readonly trait: Trait;
+  readonly shown: readonly Trait[];
   readonly whole: boolean;
   /** Changes whenever the player shows another season. */
   readonly season: number;
@@ -47,7 +47,7 @@ interface Props {
 }
 
 export function IslandCanvas(props: Props) {
-  const { player, playing, trait, whole, season, selected, label, still, onSelect, onOpen } = props;
+  const { player, playing, shown, whole, season, selected, label, still, onSelect, onOpen } = props;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const zoomRef = useRef(whole ? 1 : 0);
   const centerRef = useRef<Point>(ISLAND_CENTER);
@@ -89,12 +89,12 @@ export function IslandCanvas(props: Props) {
 
       const view = blendViews(close, wide, zoomRef.current);
       viewRef.current = view;
-      drawIsland(context, { film: player.film, progress, trait, selected, view, density: size.density });
+      drawIsland(context, { film: player.film, progress, shown, selected, view, density: size.density });
       if (playing || following || zoomRef.current !== zoomTarget) request = requestAnimationFrame(frame);
     };
     request = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(request);
-  }, [player, playing, trait, whole, season, selected, still, size]);
+  }, [player, playing, shown, whole, season, selected, still, size]);
 
   const progress = () => (still ? STILL_AT : player.progress);
 

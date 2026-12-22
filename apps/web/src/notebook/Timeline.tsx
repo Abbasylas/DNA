@@ -2,12 +2,15 @@ import { scaleLinear } from 'd3-scale';
 import { line } from 'd3-shape';
 import { useState, type PointerEvent } from 'react';
 import type { SeasonRecord } from '../island/world-player.ts';
+import { changesIn, nameChange } from './changes.ts';
 import { count } from './notes.ts';
 import { useWidth } from './use-width.ts';
 
-const HEIGHT = 104;
-const TOP = 10;
-const BOTTOM = 80;
+const HEIGHT = 118;
+const TOP = 24;
+const BOTTOM = 94;
+/** Room for the name of a change. */
+const LABEL_WIDTH = 96;
 const LEFT = 36;
 const RIGHT = 44;
 
@@ -27,6 +30,13 @@ export function Timeline({ history }: { history: readonly SeasonRecord[] }) {
     .y(({ creatures }) => y(creatures));
   const seasonTicks = [1, ...x.ticks(6)].filter((tick, index) => Number.isInteger(tick) && (index === 0 || tick > 2));
 
+  const changes = changesIn(history);
+  // Names only the changes that have enough room before the next one.
+  const named = changes.filter((change, index) => {
+    const next = changes[index + 1];
+    return !next || x(next.season) - x(change.season) > LABEL_WIDTH;
+  });
+
   // Choosing the current season means following along again.
   const choose = (season: number) => {
     const inside = Math.min(current, Math.max(1, Math.round(season)));
@@ -37,11 +47,14 @@ export function Timeline({ history }: { history: readonly SeasonRecord[] }) {
     choose(x.invert(event.clientX - box.left));
   };
 
-  const changes =
+  const born =
     shown.season === 1
       ? ''
       : `, ${shown.born} of them newborn. ${count(shown.died, 'creature')} died the season before`;
-  const reading = `Season ${shown.season}: ${count(shown.creatures, 'creature')}${changes}.`;
+  const began = changes
+    .filter(({ season }) => season === shown.season)
+    .map((change) => ` Since this season: ${nameChange(change)}.`);
+  const reading = `Season ${shown.season}: ${count(shown.creatures, 'creature')}${born}.${began.join('')}`;
 
   return (
     <section aria-labelledby="timeline" className="border-t border-line px-4 pt-2">
@@ -71,6 +84,31 @@ export function Timeline({ history }: { history: readonly SeasonRecord[] }) {
                 {tick}
               </text>
             ))}
+            {changes.map(({ season, name }) => (
+              <line
+                key={`${season} ${name}`}
+                x1={x(season)}
+                x2={x(season)}
+                y1={TOP - 6}
+                y2={BOTTOM}
+                className="stroke-iron"
+                strokeWidth={1.5}
+              />
+            ))}
+            {named.map((change) => {
+              const fits = x(change.season) + LABEL_WIDTH < width;
+              return (
+                <text
+                  key={`${change.season} ${change.name}`}
+                  x={x(change.season) + (fits ? -2 : 2)}
+                  y={12}
+                  textAnchor={fits ? 'start' : 'end'}
+                  className="fill-iron text-sm"
+                >
+                  {nameChange(change)}
+                </text>
+              );
+            })}
             {chosen !== null && (
               <line x1={x(shown.season)} x2={x(shown.season)} y1={TOP} y2={BOTTOM} className="stroke-ink-soft" />
             )}

@@ -1,34 +1,12 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Locator, type Page } from '@playwright/test';
-
-/** Presses Tab until the element has focus, like someone without a mouse. */
-async function tabTo(page: Page, target: Locator): Promise<void> {
-  for (let i = 0; i < 40; i++) {
-    if (await target.evaluate((element) => element === document.activeElement)) return;
-    await page.keyboard.press('Tab');
-  }
-  throw new Error('The element can’t be reached with the Tab key.');
-}
-
-async function expectNoProblems(page: Page): Promise<void> {
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`)).toEqual([]);
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow).toBeLessThanOrEqual(0);
-  const small = await page
-    .locator('button:visible, label:visible, summary:visible')
-    .evaluateAll((elements) =>
-      elements.filter((element) => element.getBoundingClientRect().height < 44).map((element) => element.textContent),
-    );
-  expect(small).toEqual([]);
-}
+import { expect, test } from '@playwright/test';
+import { expectNoProblems, tabTo } from './helpers.ts';
 
 test('everything works with only the keyboard', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
   await page.goto('/');
-  await expect(page.getByText('240 creatures start out here.')).toBeVisible();
+  await expect(page.getByText(/^240 creatures start out here/)).toBeVisible();
 
   // Select a creature, move to another one and read about it.
   const island = page.getByRole('application');
@@ -61,8 +39,8 @@ test('everything works with only the keyboard', async ({ page }) => {
   await tabTo(page, page.getByRole('button', { name: 'Compare the seasons' }));
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Warmth, season by season' })).toBeFocused();
-  await tabTo(page, page.getByRole('radio', { name: 'Warmth' }));
-  await page.keyboard.press('ArrowRight');
+  await tabTo(page, page.getByRole('checkbox', { name: 'Speed' }));
+  await page.keyboard.press('Space');
   await expect(page.getByRole('img', { name: /^Speed in 7 seasons\. Averages: season 1, / })).toBeVisible();
   await tabTo(page, page.getByText('Show the numbers'));
   await page.keyboard.press('Enter');
@@ -72,6 +50,42 @@ test('everything works with only the keyboard', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: 'Compare the seasons' })).toBeFocused();
   expect(errors).toEqual([]);
+});
+
+test('any mix of traits can be shown, from none to all at once', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Pause' }).click();
+  const charts = page.getByRole('figure');
+  await expect(charts).toHaveCount(1);
+  // The drawing itself. A screenshot would also change when the page scrolls by half a pixel.
+  const drawing = () => page.getByRole('application').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  const warmth = await drawing();
+
+  await page.getByRole('button', { name: 'Show all' }).click();
+  await expect(charts).toHaveCount(5);
+  await expect(page.getByText(/^Warmth changes the body shape, .* and hunger the belly\.$/)).toBeVisible();
+  await expect.poll(async () => (await drawing()) === warmth).toBe(false);
+  await expectNoProblems(page);
+
+  // Filter single traits out again.
+  await page.getByRole('checkbox', { name: 'Warmth' }).uncheck();
+  await page.getByRole('checkbox', { name: 'Hunger' }).uncheck();
+  await expect(charts).toHaveCount(3);
+  await page.getByRole('button', { name: 'Compare the seasons' }).click();
+  await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Speed', 'Size', 'Sight']);
+  await page.getByText('Show the numbers').click();
+  await expect(page.getByRole('columnheader')).toHaveCount(7);
+  await expectNoProblems(page);
+  for (const name of ['Speed', 'Size', 'Sight']) await page.getByRole('checkbox', { name }).uncheck();
+  await expect(page.getByText('Choose above which traits you want to compare.')).toBeVisible();
+  await page.getByRole('button', { name: 'Back to the island' }).click();
+  await expect(page.getByText('All creatures look the same now.')).toBeVisible();
+  await expectNoProblems(page);
+
+  await page.getByRole('button', { name: 'Show all' }).click();
+  await page.getByRole('button', { name: 'Only warmth' }).click();
+  await expect(charts).toHaveCount(1);
+  await expect.poll(async () => (await drawing()) === warmth).toBe(true);
 });
 
 test('a creature can be clicked, followed to its parent and let go', async ({ page }) => {

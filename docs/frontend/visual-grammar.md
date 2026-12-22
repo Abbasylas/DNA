@@ -7,8 +7,8 @@ Bodies are drawn by code from gene values. There are no image files, so every cr
 ![Calm island](sketches/island-calm.svg)
 
 1. **Closer in.** The opening view shows part of the island, about 15 to 60 creatures. "See whole island" zooms out.
-2. **One trait at a time.** "Look at" picks warmth, speed, size, sight or hunger. Only that trait varies; everything else is drawn the same.
-3. **The key is always there,** drawn with the same shapes, directly under the picture.
+2. **One trait at first, any mix on request.** "Look at" switches warmth, speed, size, sight and hunger on and off separately, and "Show all" shows them together. Only the chosen traits vary; everything else is drawn the same. The key, the charts, the archive and the table follow the same choice.
+3. **The key is always there,** drawn with the same shapes, directly under the picture. It has one row of examples for every trait that is shown.
 4. **One next step.** The notes end with a single suggestion in iron red, chosen from what has just happened.
 5. **Things appear when they matter.** Reeds appear when predators are introduced. Food is always shown as small dim dots. Temperature is written in words; the frost idea is dropped.
 
@@ -25,6 +25,8 @@ Bodies are drawn by code from gene values. There are no image files, so every cr
 
 ![Gene to body](sketches/visual-grammar.svg)
 
+Every trait has its own part of the body, so all of them can be shown at once. One limit: in a small, thin body the eye can only grow as far as the body allows, so sight reads low there. The chart and the creature's own notes give the exact value.
+
 The warmth scale stops at 8 and 28 °C on purpose. Spread over the gene's full range, the change in the guided experiment was too small to see.
 
 ## The first lesson, with real probe data
@@ -38,8 +40,8 @@ Bodies become rounder, but the chart shows it more clearly. The guided start sho
 | View | Creatures | Drawn |
 |---|---|---|
 | Portrait, in the notes | 1 | All traits at once, each with a sentence |
-| Close, the default | about 15 to 60 | One trait |
-| Whole island | up to 500 | One trait, smaller, no eyes |
+| Close, the default | about 15 to 60 | The chosen traits, at first only warmth |
+| Whole island | up to 500 | The chosen traits, smaller. Eyes too small to see are left out |
 
 ![First sketch](sketches/island-map.svg)
 

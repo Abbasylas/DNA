@@ -1,11 +1,21 @@
 import { TRAIT_SCALE, traitValue, type Trait } from '../island/traits.ts';
 import type { Creature } from '@organism/engine';
 import type { Life, SeasonRecord } from '../island/world-player.ts';
+import { baselineOf } from './changes.ts';
 
 // Every sentence only says what the numbers show. A cause is named only if the engine measured it.
 
 export function count(number: number, one: string, many = `${one}s`): string {
   return `${number} ${number === 1 ? one : many}`;
+}
+
+export function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Keeps a number and its unit on the same line. */
+export function keepUnits(text: string): string {
+  return text.replaceAll(' °C', '\u00a0°C');
 }
 
 /** What happened between the season before and this one. */
@@ -14,7 +24,6 @@ export function describeSeason(history: readonly SeasonRecord[]): string {
   if (!now) return '';
   const before = history.at(-2);
   if (!before) return `${count(now.creatures, 'creature')} start out here. No two are exactly alike.`;
-  if (now.creatures === 0) return 'Nobody is left. The last creatures ran out of energy.';
   const difference = now.creatures - before.creatures;
   const result =
     difference === 0
@@ -32,17 +41,19 @@ const ON_AVERAGE: Readonly<Record<Trait, (value: string) => string>> = {
   hunger: (value) => `On average, they began this season ${value}`,
 };
 
-/** How a trait compares with the first season. */
+/** How a trait compares with the first season, or with the time before the latest change. */
 export function describeTrait(history: readonly SeasonRecord[], trait: Trait): string {
-  const first = history[0]?.traits?.[trait];
+  const baseline = baselineOf(history);
+  const first = baseline.record?.traits?.[trait];
   const now = history.at(-1)?.traits?.[trait];
   if (!first || !now) return '';
   const { format, gene } = TRAIT_SCALE[trait];
   const sentence = ON_AVERAGE[trait](format(now.average));
   if (!gene || history.length === 1) return `${sentence}.`;
   // Averages always wander a little. In unchanged worlds they stay within half of the first spread.
-  if (Math.abs(now.average - first.average) < first.spread / 2) return `${sentence}, about the same as in season 1.`;
-  return `${sentence}. In season 1 it was ${format(first.average)}. No creature changed: those alive today were born this way.`;
+  if (Math.abs(now.average - first.average) < first.spread / 2)
+    return `${sentence}, about the same as ${baseline.name}.`;
+  return `${sentence}. ${capitalize(baseline.name)} it was ${format(first.average)}. No creature changed: those alive today were born this way.`;
 }
 
 const COMPARED: Readonly<Record<Exclude<Trait, 'warmth'>, readonly [low: string, high: string]>> = {

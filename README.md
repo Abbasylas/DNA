@@ -2,7 +2,7 @@
 
 An evolution simulator for curious people learning alone. You watch a small population, change one thing and see what follows. The idea to take away: **creatures don't change, populations do.**
 
-One island runs in your browser today, without a server. You can follow single creatures, and see how each trait is spread and how it changes over the seasons. The [plan](docs/README.md) describes what comes next, and the [milestones](docs/milestones.md) show where the project stands.
+One island runs in your browser today, without a server. A guided first experiment makes it 8 °C colder and shows what happens. After that you can change temperature, food and mutation yourself, follow single creatures, and see how each trait is spread and how it changes over the seasons. The [plan](docs/README.md) describes what comes next, and the [milestones](docs/milestones.md) show where the project stands.
 
 ## Try it
 
@@ -13,9 +13,9 @@ pnpm install
 pnpm dev
 ```
 
-Then open http://localhost:3000. Choose under "Look at" which trait the creatures show, and select a creature to read about its life.
+Then open http://localhost:3000. Follow the red button in the field notes. Under "Look at" you choose which traits the creatures show, from one to all of them. Select a creature to read about its life.
 
-You can't change the island in the browser yet, but you can in the terminal:
+The same experiment runs in the terminal:
 
 ```sh
 pnpm sim --change 25:temperature=12

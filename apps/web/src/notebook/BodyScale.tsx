@@ -21,7 +21,7 @@ export function BodyScale({ trait, x }: { trait: Trait; x: ScaleLinear<number, n
     for (const example of keyExamples(trait)) {
       const value = gene ? example[gene] : example.stored;
       context.setTransform(density, 0, 0, density, x(value) * density, (height / 2) * density);
-      drawBody(context, bodyFor(example, trait), width < 480 ? 7 : 10);
+      drawBody(context, bodyFor(example, [trait]), width < 480 ? 7 : 10);
     }
   });
 

@@ -2,6 +2,7 @@ import {
   createIsland,
   RULES,
   runSeason,
+  type Conditions,
   type Creature,
   type Film,
   type GeneStats,
@@ -9,7 +10,7 @@ import {
   type IslandState,
   type SeasonResult,
 } from '@organism/engine';
-import { traitStats, type Trait } from './traits.ts';
+import { traitStats, traitValue, type GeneTrait, type Trait } from './traits.ts';
 
 /** How long one season takes to watch at normal speed. */
 export const SECONDS_PER_SEASON = 10;
@@ -19,7 +20,7 @@ const PREPARE_AT = 0.6;
 /** What an island was like when a season began. */
 export interface SeasonRecord {
   readonly season: number;
-  readonly temperature: number;
+  readonly conditions: Conditions;
   readonly creatures: number;
   /** Creatures born just before this season began. */
   readonly born: number;
@@ -27,6 +28,19 @@ export interface SeasonRecord {
   readonly died: number;
   /** Null if nobody is left. */
   readonly traits: Readonly<Record<Trait, GeneStats>> | null;
+  /** Who had children in the season before. Null in the first season. */
+  readonly parents: Readonly<Record<GeneTrait, ParentCounts>> | null;
+}
+
+export interface Group {
+  readonly creatures: number;
+  readonly children: number;
+}
+
+/** Creatures below and above the average of a trait, and how many children each group had. */
+export interface ParentCounts {
+  readonly low: Group;
+  readonly high: Group;
 }
 
 /** What we remember about every creature that ever lived. */
@@ -50,14 +64,16 @@ export class WorldPlayer {
   #places: ReadonlyMap<number, number>;
   #next: Step | null = null;
   #progress = 0;
+  /** Changes that wait for the next season to begin. */
+  #changes: Partial<Conditions> = {};
   #history: readonly SeasonRecord[] = [];
   readonly #lives = new Map<number, Life>();
 
   constructor(setup: IslandSetup) {
     const start = createIsland(setup);
-    this.#step = run(start, true);
+    this.#step = run(start, true, {});
     this.#remember(start.creatures);
-    this.#history = [describe(this.#step.before, 0, 0)];
+    this.#history = [describe(this.#step, null)];
     this.#film = filmOf(this.#step);
     this.#places = placesIn(this.#film);
   }
@@ -90,10 +106,22 @@ export class WorldPlayer {
     return seen ? { ...life, diedIn: this.#film.season } : life;
   }
 
+  /** What the island will be like from the next season on. */
+  get conditions(): Conditions {
+    return { ...this.#step.result.state.conditions, ...this.#changes };
+  }
+
+  /** Changes the island from the next season on. */
+  change(changes: Partial<Conditions>): void {
+    this.#changes = { ...this.#changes, ...changes };
+    // It may have been worked out already, but under the old conditions.
+    this.#next = null;
+  }
+
   /** Moves on by the given time. Returns whether a new season began. */
   advance(seconds: number, speed: number): boolean {
     this.#progress += (seconds * speed) / SECONDS_PER_SEASON;
-    if (this.#progress >= PREPARE_AT) this.#next ??= run(this.#step.result.state, true);
+    if (this.#progress >= PREPARE_AT) this.#next ??= run(this.#step.result.state, true, this.#changes);
     if (this.#progress < 1) return false;
     this.skip(1);
     return true;
@@ -102,7 +130,8 @@ export class WorldPlayer {
   /** Jumps ahead to the start of a later season. */
   skip(seasons: number): void {
     for (let left = seasons; left > 0; left--) {
-      const { births, deaths, state } = this.#step.result;
+      const previous = this.#step;
+      const { births, deaths, state } = previous.result;
       for (const { id } of deaths) this.#update(id, { diedIn: state.season });
       for (const { parentId } of births) {
         this.#update(parentId, { children: (this.#lives.get(parentId)?.children ?? 0) + 1 });
@@ -111,9 +140,10 @@ export class WorldPlayer {
       this.#remember(state.creatures.slice(state.creatures.length - births.length));
 
       // Only the last season is shown, so only that one needs a film.
-      this.#step = this.#next ?? run(state, left === 1);
+      this.#step = this.#next ?? run(state, left === 1, this.#changes);
       this.#next = null;
-      this.#history = [...this.#history, describe(this.#step.before, births.length, deaths.length)];
+      this.#changes = {};
+      this.#history = [...this.#history, describe(this.#step, previous)];
     }
     this.#film = filmOf(this.#step);
     this.#places = placesIn(this.#film);
@@ -130,8 +160,8 @@ export class WorldPlayer {
   }
 }
 
-function run(before: IslandState, record: boolean): Step {
-  return { before, result: runSeason(before, {}, { record }) };
+function run(before: IslandState, record: boolean, changes: Partial<Conditions>): Step {
+  return { before, result: runSeason(before, changes, { record }) };
 }
 
 function filmOf({ result }: Step): Film {
@@ -143,7 +173,8 @@ function placesIn(film: Film): ReadonlyMap<number, number> {
   return new Map(film.creatures.map(({ id }, index) => [id, index]));
 }
 
-function describe({ season, creatures, conditions }: IslandState, born: number, died: number): SeasonRecord {
+function describe({ before, result }: Step, previous: Step | null): SeasonRecord {
+  const { season, creatures } = before;
   const warmth = traitStats(creatures, 'warmth');
   const speed = traitStats(creatures, 'speed');
   const size = traitStats(creatures, 'size');
@@ -152,10 +183,34 @@ function describe({ season, creatures, conditions }: IslandState, born: number, 
   return {
     // The state counts completed seasons, and this one is about to begin.
     season: season + 1,
-    temperature: conditions.temperature,
+    // The season's own conditions, including what was changed just before it.
+    conditions: result.state.conditions,
     creatures: creatures.length,
-    born,
-    died,
+    born: previous?.result.births.length ?? 0,
+    died: previous?.result.deaths.length ?? 0,
     traits: warmth && speed && size && sight && hunger ? { warmth, speed, size, sight, hunger } : null,
+    parents: previous && {
+      warmth: countParents(previous, 'warmth'),
+      speed: countParents(previous, 'speed'),
+      size: countParents(previous, 'size'),
+      sight: countParents(previous, 'sight'),
+    },
   };
+}
+
+function countParents({ before, result }: Step, trait: GeneTrait): ParentCounts {
+  const low = { creatures: 0, children: 0 };
+  const high = { creatures: 0, children: 0 };
+  const average = traitStats(before.creatures, trait)?.average ?? 0;
+  const groupOf = new Map<number, typeof low>();
+  for (const creature of before.creatures) {
+    const group = traitValue(creature, trait) < average ? low : high;
+    group.creatures++;
+    groupOf.set(creature.id, group);
+  }
+  for (const { parentId } of result.births) {
+    const group = groupOf.get(parentId);
+    if (group) group.children++;
+  }
+  return { low, high };
 }
