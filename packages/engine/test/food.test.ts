@@ -26,7 +26,7 @@ test('nearest finds the same piece as checking every piece', () => {
     expect(field.nearest(x, y, range)).toBe(expected);
     if (expected !== -1) found++;
     if (expected !== -1 && i % 20 === 0) {
-      field.eat(expected);
+      field.eat(expected, 0);
       eaten.add(expected);
     }
   }

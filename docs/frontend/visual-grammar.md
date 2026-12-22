@@ -16,9 +16,9 @@ Bodies are drawn by code from gene values. There are no image files, so every cr
 
 | Trait | Channel | Low to high | Also readable without colour |
 |---|---|---|---|
-| Speed | Colour, teal to yellow, plus tail length | 0 to 4 | Yes, tail length |
-| Size | Body area | 0.5 to 2 | Yes |
-| Sensing distance, shown as "Sight" | Eye size | 10 to 150 | Yes |
+| Speed | Colour, teal to yellow, plus tail length | 0.5 or less to 2.5 or more | Yes, tail length |
+| Size | Body length and width | 0.5 to 2 | Yes |
+| Sensing distance, shown as "Sight" | Eye size | 20 or less to 100 or more | Yes |
 | Preferred temperature, shown as "Warmth" | Body shape, round to long | 8 °C or less to 28 °C or more | Yes |
 | Stored food, shown as "Hunger" | Belly fill, empty to full | 0 to 100% | Yes |
 | Grazer or predator | Rounded, or angular with open jaws | | Yes, in every view |

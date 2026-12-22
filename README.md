@@ -2,7 +2,7 @@
 
 An evolution simulator for curious people learning alone. You watch a small population, change one thing and see what follows. The idea to take away: **creatures don't change, populations do.**
 
-The simulation runs in the terminal today. The [plan](docs/README.md) describes what comes next, and the [milestones](docs/milestones.md) show where the project stands.
+One island runs in your browser today, without a server. The [plan](docs/README.md) describes what comes next, and the [milestones](docs/milestones.md) show where the project stands.
 
 ## Try it
 
@@ -10,6 +10,14 @@ You need [Node.js](https://nodejs.org) 22.18 or newer (26 is recommended) and [p
 
 ```sh
 pnpm install
+pnpm dev
+```
+
+Then open http://localhost:3000 and choose under "Look at" which trait the creatures show.
+
+You can't change the island in the browser yet, but you can in the terminal:
+
+```sh
 pnpm sim --change 25:temperature=12
 ```
 
@@ -21,13 +29,16 @@ Run `pnpm sim --help` for seeds, longer runs and other changes.
 
 | Command | Does |
 |---|---|
-| `pnpm check` | Everything below, as CI does |
+| `pnpm dev` | Starts the website and reloads it when you edit |
+| `pnpm build` | Builds the website for production |
+| `pnpm check` | Everything below. CI also builds the website |
 | `pnpm lint` | Checks the code, including the rules that keep replays exact |
 | `pnpm typecheck` | Checks types |
-| `pnpm test` | Runs the tests, about 10 seconds |
+| `pnpm test` | Runs the tests, about 15 seconds |
 
 | Folder | Holds |
 |---|---|
+| `apps/web` | The website, built with Next.js |
 | `packages/engine` | The simulation. Plain TypeScript with no dependencies |
 | `docs` | Plan and decisions |
 

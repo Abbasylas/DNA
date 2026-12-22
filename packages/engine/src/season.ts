@@ -1,3 +1,4 @@
+import { FilmRecorder, TICKS_PER_FRAME, type Film } from './film.ts';
 import { FoodField } from './food.ts';
 import { geneValue, mutate, type Genome } from './genes.ts';
 import { idAfter, type Creature, type IslandState } from './island.ts';
@@ -35,6 +36,8 @@ export interface SeasonResult {
   readonly energyUsed: EnergyUse;
   /** Births that didn't happen because the island was full. */
   readonly birthsPrevented: number;
+  /** Only recorded on request. */
+  readonly film: Film | null;
 }
 
 /** A creature during a season, with its genes turned into working values. */
@@ -56,8 +59,12 @@ interface Active {
   directionY: number;
 }
 
-/** Runs one season. The given state is left as it was. */
-export function runSeason(state: IslandState, changes: Partial<Conditions> = {}): SeasonResult {
+/** Runs one season. The given state is left as it was. Recording a film doesn't affect the result. */
+export function runSeason(
+  state: IslandState,
+  changes: Partial<Conditions> = {},
+  { record = false }: { record?: boolean } = {},
+): SeasonResult {
   if (state.rulesVersion !== RULES_VERSION) {
     throw new Error(`This world uses rules version ${state.rulesVersion}, but this engine has version ${RULES_VERSION}.`);
   }
@@ -71,6 +78,9 @@ export function runSeason(state: IslandState, changes: Partial<Conditions> = {})
   let living = state.creatures.map((creature) =>
     activate(creature, conditions, createRandom(seed, island, season, PURPOSE.wander, creature.id)),
   );
+
+  const recorder = record ? new FilmRecorder(state.creatures, living) : null;
+  recorder?.addFrame();
 
   const deaths: Death[] = [];
   const energyUsed = { body: 0, movement: 0, sensing: 0, temperature: 0 };
@@ -89,7 +99,7 @@ export function runSeason(state: IslandState, changes: Partial<Conditions> = {})
         deaths.push({ id: active.creature.id, tick });
         anyDied = true;
       } else {
-        const gained = act(active, food);
+        const gained = act(active, food, tick);
         if (gained > 0) {
           foodEaten++;
           energyEaten += gained;
@@ -97,7 +107,9 @@ export function runSeason(state: IslandState, changes: Partial<Conditions> = {})
       }
     }
     if (anyDied) living = living.filter((active) => active.energy > 0);
+    if ((tick + 1) % TICKS_PER_FRAME === 0) recorder?.addFrame();
   }
+  const film = recorder?.finish(season, deaths, food) ?? null;
 
   const lottery = createRandom(seed, island, season, PURPOSE.birthLottery);
   const { parents, prevented } = chooseParents(living, lottery);
@@ -141,6 +153,7 @@ export function runSeason(state: IslandState, changes: Partial<Conditions> = {})
     energyEaten,
     energyUsed,
     birthsPrevented: prevented,
+    film,
   };
 }
 
@@ -170,14 +183,14 @@ function activate(creature: Creature, conditions: Conditions, random: Random): A
 }
 
 /** Lets a creature eat or move for one tick. Returns the energy it gained. */
-function act(active: Active, food: FoodField): number {
+function act(active: Active, food: FoodField, tick: number): number {
   const piece = active.energy < active.storage ? food.nearest(active.x, active.y, active.sensing) : -1;
   if (piece !== -1) {
     const dx = (food.x[piece] ?? 0) - active.x;
     const dy = (food.y[piece] ?? 0) - active.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
     if (distance <= active.reach) {
-      food.eat(piece);
+      food.eat(piece, tick);
       const gained = Math.min(RULES.energyPerFood, active.storage - active.energy);
       active.energy += gained;
       return gained;

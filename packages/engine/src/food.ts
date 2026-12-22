@@ -9,13 +9,14 @@ const ROWS = Math.ceil(RULES.islandHeight / CELL);
 export class FoodField {
   readonly x: Float64Array;
   readonly y: Float64Array;
-  readonly #eaten: Uint8Array;
+  /** The tick in which each piece was eaten, or -1. */
+  readonly eatenAt: Int16Array;
   readonly #cells: number[][] = Array.from({ length: COLUMNS * ROWS }, () => []);
 
   constructor(pieces: number, random: Random) {
     this.x = new Float64Array(pieces);
     this.y = new Float64Array(pieces);
-    this.#eaten = new Uint8Array(pieces);
+    this.eatenAt = new Int16Array(pieces).fill(-1);
     for (let piece = 0; piece < pieces; piece++) {
       const x = random() * RULES.islandWidth;
       const y = random() * RULES.islandHeight;
@@ -36,7 +37,7 @@ export class FoodField {
     for (let row = firstRow; row <= lastRow; row++) {
       for (let column = firstColumn; column <= lastColumn; column++) {
         for (const piece of this.#cells[row * COLUMNS + column] ?? []) {
-          if (this.#eaten[piece] === 1) continue;
+          if (this.eatenAt[piece] !== -1) continue;
           const dx = (this.x[piece] ?? 0) - x;
           const dy = (this.y[piece] ?? 0) - y;
           const squared = dx * dx + dy * dy;
@@ -50,7 +51,7 @@ export class FoodField {
     return best;
   }
 
-  eat(piece: number): void {
-    this.#eaten[piece] = 1;
+  eat(piece: number, tick: number): void {
+    this.eatenAt[piece] = tick;
   }
 }

@@ -1,0 +1,48 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Only the design tokens exist. Tailwind's own palette is removed. */
+  --color-*: initial;
+  --color-paper: #e9ede7;
+  --color-sheet: #f6f8f4;
+  --color-line: #b9c6be;
+  --color-ink: #17231f;
+  --color-ink-soft: #4c5c55;
+  --color-iron: #a23e1d;
+  --color-tide: #1f5c66;
+  --color-field: #0e191c;
+  --color-field-text: #e6efea;
+
+  --font-*: initial;
+  --font-notes: var(--literata), Georgia, serif;
+  --font-controls: var(--atkinson), Verdana, sans-serif;
+
+  --text-*: initial;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.4;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.4;
+  --text-xl: 1.5625rem;
+  --text-xl--line-height: 1.3;
+}
+
+@layer base {
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-controls);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-tide);
+    outline-offset: 2px;
+  }
+
+  button,
+  label {
+    cursor: pointer;
+  }
+}

@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import { defineConfig } from 'eslint/config';
+import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 // The engine must give identical results in every JavaScript engine and version.
@@ -9,9 +10,10 @@ const EXACT_MATH = ['abs', 'ceil', 'floor', 'imul', 'max', 'min', 'round', 'sign
 const exactMathPattern = `/^(${EXACT_MATH.join('|')})$/`;
 
 export default defineConfig(
-  { ignores: ['**/dist/**', '**/.next/**', '**/coverage/**'] },
+  { ignores: ['**/dist/**', '**/.next/**', '**/coverage/**', '**/next-env.d.ts'] },
   js.configs.recommended,
   tseslint.configs.strict,
+  { files: ['apps/web/**/*.{ts,tsx}'], extends: [reactHooks.configs.flat.recommended] },
   {
     files: ['packages/engine/src/**/*.ts'],
     rules: {

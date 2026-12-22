@@ -22,7 +22,7 @@ The engine is pure TypeScript and fast enough to run in the browser, which miles
 
 | Question | Decide by | Suggestion |
 |---|---|---|
-| Average speed stays between about 1.2 and 1.7 in normal climates, but the gene runs from 0.2 to 4, so colours look alike | Milestone 2 | Spread the colours over 0.5 to 2.5 and check again once predators exist |
+| Speed colours cover 0.5 to 2.5, because averages stay between about 1.2 and 1.7. Will predators push speed beyond that? | Milestone 12 | Check again once predators exist |
 | Where do migrants go: a ring, or any island? | Milestone 10 | Any island, chosen at random |
 | What happens when predators are introduced to only one island? | Milestone 12 | Allow it; it makes a good comparison |
 | Which licence should the public repository have? Until one is added, nobody may reuse the code | Before milestone 8 | MIT |

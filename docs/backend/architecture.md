@@ -59,13 +59,13 @@ packages/
 // The whole public surface of the engine
 // Built
 createIsland(setup): IslandState
-runSeason(state, changes): { state, births, deaths, energyUsed, ... }
+runSeason(state, changes, { record }): { state, births, deaths, energyUsed, film, ... }
 geneStats(creatures, gene): { average, spread, histogram }
 hashState(state): string
 encodeState(state): Uint8Array
 decodeState(bytes): IslandState
 
-// Planned: films (milestone 2), migrants (10), species (11), predators (12)
+// Planned: migrants (milestone 10), species (11), predators (12)
 ```
 
 ## NestJS modules

@@ -14,6 +14,21 @@
 
 Measure in milestone 2, before building on top. Consider PixiJS only if canvas misses the target. First cheaper steps: cache body shapes by rounded genes, skip eyes when small.
 
+## Measured in milestone 2
+
+Chromium in a container without a graphics card, at 1280 × 800 and one device pixel per CSS pixel. This is a worst case for painting, so the frame rates say little about real devices. The time our own code takes is more telling.
+
+| Creatures | Our code per frame | Frames per second |
+|---|---|---|
+| 500 | 1.3 to 1.8 ms | 54 to 60 |
+| 2,000 | 6.1 ms | 23 |
+
+- JavaScript on first load: 184 KB compressed.
+- React updates once per season.
+- axe finds no problems on the island page.
+
+**Still to do:** open `/frame-rate` on a mid-range phone and on a laptop, and note the results here. The page draws 500 or 2,000 creatures at once and shows the frame rate.
+
 ## Contrast, calculated
 
 | Pair | Ratio | Use |

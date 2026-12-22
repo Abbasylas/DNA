@@ -2,7 +2,7 @@
 
 One order for frontend and backend. Each step ends with something you can run, and adds at most one unfamiliar tool. Don't start a step until the previous one meets its criteria.
 
-**Status:** 0 and 1 are built and pass locally on Node.js 22, 24 and 26. The CI workflow is written but GitHub has not run it yet. Next is 2.
+**Status:** 0, 1 and 2 are built and pass locally. The CI workflow is written but GitHub has not run it yet. For 2, the frame rate still has to be confirmed on a real phone and laptop, see [measurements](frontend/quality.md#measured-in-milestone-2). Next is 3.
 
 | # | Milestone | New tool | Done when |
 |---|---|---|---|
