@@ -1,6 +1,6 @@
 # Digital Organism Lab: plan
 
-Planning documents only. No application code exists yet.
+The plan and its decisions. For running the code, see the [main README](../README.md).
 
 An evolution simulator for curious people learning alone. You watch a small population, change one thing and see what follows. The idea to take away: **creatures don't change, populations do.**
 
@@ -15,4 +15,4 @@ An evolution simulator for curious people learning alone. You watch a small popu
 
 ## Evidence
 
-A throwaway probe, kept out of this repository, tested whether the plan can work. Results are marked "measured" or "probe" where they appear; everything else is a target or an estimate.
+A throwaway probe, kept out of this repository, tested whether the plan can work. Results are marked "measured" or "probe" where they appear; everything else is a target or an estimate. The simulation rules have since been rebuilt and measured again in the real engine.

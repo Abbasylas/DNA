@@ -22,16 +22,16 @@ The engine is pure TypeScript and fast enough to run in the browser, which miles
 
 | Question | Decide by | Suggestion |
 |---|---|---|
-| Speeds in the probe stayed between about 1 and 2, but the scale runs from 0 to 4, so colours look alike | Milestone 1 | Tune costs first, then set the scale from what evolves |
-| Starting population: 80 as in the design study, or closer to the usual 300? | Milestone 1 | Start near the usual level, so growth doesn't distract from the lesson |
+| Average speed stays between about 1.2 and 1.7 in normal climates, but the gene runs from 0.2 to 4, so colours look alike | Milestone 2 | Spread the colours over 0.5 to 2.5 and check again once predators exist |
 | Where do migrants go: a ring, or any island? | Milestone 10 | Any island, chosen at random |
 | What happens when predators are introduced to only one island? | Milestone 12 | Allow it; it makes a good comparison |
-| Which licence should the public repository have? | Milestone 0 | MIT |
+| Which licence should the public repository have? Until one is added, nobody may reuse the code | Before milestone 8 | MIT |
 | Final name for the app | Milestone 8 | |
 
 ## Not verified
 
 - The official documentation sites for NestJS, BullMQ, Socket.IO and Drizzle couldn't be opened. See the note in [architecture](backend/architecture.md).
 - Frame rate, page weight and API speed are targets, not measurements.
-- Per-purpose random numbers, migration, crash recovery and species across several islands have not been tried.
-- The probe tested one island at a time. It was thrown away, so milestone 1 must reproduce its results.
+- Migration, crash recovery and species across several islands have not been tried.
+- Exact replay is confirmed in Node.js 22, 24 and 26 and in Chromium. These all use the same JavaScript engine, V8. Firefox and Safari have not been tested.
+- Predator and species results come from the probe and must be repeated in the engine.

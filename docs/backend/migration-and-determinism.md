@@ -57,7 +57,7 @@ Rules for `packages/engine`:
 
 Rule 3 matters for forks. With a single random sequence, one extra birth would move every later piece of food. With separate generators, food falls in the same places in both timelines, so more of the difference comes from the user's change. Chance still plays a part once populations differ, which is why the seed check exists.
 
-**Tested in the probe:** the same seed gave the same hash after 30 seasons, and a run restored from saved text matched an uninterrupted one after 30 more. The probe used one saved generator state, not the per-purpose generators above, so milestone 1 must repeat the test.
+**Tested in the engine:** fixed seeds give the same hash in Node.js 22, 24 and 26 and in Chromium, a restored island continues exactly like one that never stopped, and a fork without a change matches the original. If a stored hash stops matching, a change has broken replay: either undo it, or raise `RULES_VERSION` on purpose.
 
 ## Snapshots
 

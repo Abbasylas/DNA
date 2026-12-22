@@ -2,9 +2,11 @@
 
 One order for frontend and backend. Each step ends with something you can run, and adds at most one unfamiliar tool. Don't start a step until the previous one meets its criteria.
 
+**Status:** 0 and 1 are done. Next is 2.
+
 | # | Milestone | New tool | Done when |
 |---|---|---|---|
-| 0 | **Workspace** | pnpm workspaces | `pnpm test` and `pnpm lint` pass on empty packages, locally and in CI |
+| 0 | **Workspace** | pnpm workspaces | `pnpm test` and `pnpm lint` pass, locally and in CI. Other apps and packages are added when a milestone needs them |
 | 1 | **Engine in the terminal** | None | Same seed gives the same hashes; save and resume match; forbidden math fails the lint; cooling by 8 °C shifts preference in at least 19 of 20 worlds without extinction; the food limit keeps islands below 500. Rules version 1 is frozen |
 | 2 | **Creatures on screen** | Canvas | The browser runs the engine, plays a season and shows one trait with its key. Frame rate measured at 500 and 2,000 creatures |
 | 3 | **The notebook** | D3 scales | Notes, creature selection, population chart and trait archive work at 360, 768 and 1440 px, with keyboard only |

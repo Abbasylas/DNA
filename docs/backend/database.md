@@ -138,7 +138,7 @@ Full world, 3 islands, 1,000 seasons:
 | Creatures, with indexes | about 24 MB | Measured, scaled to 195,000 rows |
 | Deaths, with indexes | about 16 MB | Measured |
 | Statistics | about 2 MB | Measured |
-| Snapshots every 10 seasons | about 15 MB | 300 snapshots × 48 KB, scaled from one measured at 338 creatures |
-| **Total** | **about 60 MB** | |
+| Snapshots every 10 seasons | at most 9 MB | 300 snapshots × 30 KB. The engine saves 60 bytes per creature |
+| **Total** | **about 50 MB** | |
 
 This is below the 100 to 200 MB estimated during the interview. A fork adds only the seasons after the split. Predators, branches and migrants will add some.
