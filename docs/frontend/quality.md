@@ -1,0 +1,53 @@
+# Performance, accessibility and tests
+
+## Performance budget
+
+| Measure | Target |
+|---|---|
+| Frame rate, 500 creatures, mid-range phone | 60 fps, checked on a real device |
+| Frame rate, 2,000 creatures, laptop | 60 fps, as the brief asks |
+| Time spent drawing one frame | under 8 ms |
+| JavaScript on first load, compressed | under 200 KB |
+| Largest content visible, mobile 4G | under 2.5 s |
+| React updates while playing | at most 4 per second |
+| Film, compressed | under 50 KB |
+
+Measure in milestone 2, before building on top. Consider PixiJS only if canvas misses the target. First cheaper steps: cache body shapes by rounded genes, skip eyes when small.
+
+## Contrast, calculated
+
+| Pair | Ratio | Use |
+|---|---|---|
+| ink on paper, sheet | 13.7, 15.2 | Text |
+| ink-soft on paper, sheet | 6.0, 6.6 | Secondary text |
+| iron on paper, sheet | 5.5, 6.1 | User changes |
+| tide on paper, sheet | 6.4, 7.1 | Links, bars |
+| field-text on field | 15.2 | Text in the window |
+| Speed colours on field | 4.0 to 14.2 | Bodies |
+| Speed colours on sheet | 1.2 to 4.2 | **Never use on the pale page** |
+| `#4F6B63` on field | 3.1 | Reeds |
+
+Check deuteranopia, protanopia, tritanopia and greyscale on finished screens in milestone 3.
+
+## Accessibility
+
+- The canvas has a text version: a summary and a list of creatures in view. Arrow keys move the selection; Enter opens the notes.
+- Every chart has a one-sentence summary and a table.
+- Live messages are limited to one every 5 seconds, and off while skipping ahead.
+- With reduced motion the island advances in steps, one still picture per season, and "Step" is the main control.
+- Sliders have units, keyboard steps and a typed value.
+- Touch targets are at least 44 px. Focus is always visible.
+- Target: WCAG 2.2 AA, checked with axe, keyboard only and one screen reader.
+
+## Tests
+
+| Level | What |
+|---|---|
+| Unit | Gene to shape, film decoding, note templates and their cause rules |
+| Component | Each state in the table, trait key matches the canvas |
+| Browser | Guided start, fork and compare, share link, extinction, reconnect |
+| Visual | Screenshots at 360, 768 and 1440 px from one fixed seed |
+| Accessibility | axe on every route |
+| Comprehension | 5 people who haven't seen it. After 5 minutes ask: "Did any single creature change its shape?" The right answer is no |
+
+The last test matters most, because it checks the one idea the app exists to teach.
